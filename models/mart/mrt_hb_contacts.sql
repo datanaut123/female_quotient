@@ -7,6 +7,7 @@ with
             initcap(last_name) as last_name,
             email,
             personal_email,
+            email_bounce,
             phone_number,
             mobile_phone_number,
             contact_status,
@@ -244,6 +245,7 @@ select
             or days_since_last_lounge_series_rsvpd <= 365
             or days_since_last_form_submitted <= 365
         then 'Moderate'
+        when email_bounce > 0 then 'Unsubscribed/Invalid'
         else 'Disengaged'
     end as engagement_level,
     case
@@ -262,5 +264,13 @@ select
         then 3
         else 4
     end as engagement_level_order,
+    case
+        when
+            nullif(trim(lounge_or_series_attended), '') is not null
+            or nullif(trim(reception_or_party_attended), '') is not null
+            or lower(contact_type) like '%speaker%'
+        then 'Yes'
+        else 'No'
+    end as is_lifetime_attendee,
 
 from cte_1
